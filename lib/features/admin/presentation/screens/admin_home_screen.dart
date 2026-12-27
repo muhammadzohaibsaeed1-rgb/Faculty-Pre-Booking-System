@@ -7,6 +7,7 @@ import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/empty_error_views.dart';
 import '../../../appointments/domain/entities/appointment.dart';
 import '../../../auth/domain/entities/app_user.dart';
+import '../../../extras/more.dart';
 import '../../../users/presentation/providers/users_providers.dart';
 import '../providers/admin_providers.dart';
 
@@ -92,6 +93,8 @@ class _DashboardTab extends ConsumerWidget {
                   icon: Icons.event_note_outlined),
             ],
           ),
+          const SizedBox(height: 8),
+          MonthReportCard(appointments: appts.valueOrNull ?? const []),
           const SizedBox(height: 16),
           Text('Appointments by status',
               style: Theme.of(context)

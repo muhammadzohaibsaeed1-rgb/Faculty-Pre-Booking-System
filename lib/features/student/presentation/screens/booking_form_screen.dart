@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_names.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/utils/time_utils.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../appointments/domain/slot_generator.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../appointments/presentation/providers/slot_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../availability/presentation/providers/availability_providers.dart';
 import '../../../users/presentation/providers/users_providers.dart';
 
 /// Booking form for a pre-selected slot. Re-checks that the slot is still
@@ -36,6 +39,46 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
   final _purpose = TextEditingController();
   final _note = TextEditingController();
   bool _busy = false;
+  int _weeks = 1;
+
+  /// Books the same time in the following weeks, where it is still free.
+  Future<int> _bookLaterWeeks(
+      Future<void> Function(String date) book) async {
+    var booked = 0;
+    final fid = widget.facultyId;
+    final first = parseDateKey(widget.date);
+    final rules = await ref.read(facultyRulesProvider(fid).future);
+    final blocked = await ref.read(facultyBlockedDatesProvider(fid).future);
+    final faculty = await ref.read(userDocProvider(fid).future);
+    for (var k = 1; k < _weeks; k++) {
+      final day = DateTime(first.year, first.month, first.day + 7 * k);
+      final date = dateKey(day);
+      final sub = ref.listenManual(
+          takenSlotsProvider((facultyId: fid, dateKey: date)).future,
+          (_, _) {});
+      try {
+        final free = const SlotGenerator().generate(
+          date: day,
+          rules: rules,
+          blocked: blocked,
+          existing: await sub.read(),
+          maxPerDay: faculty?.effectiveMaxPerDay ?? 8,
+          bufferMinutes: faculty?.effectiveBufferMinutes ?? 10,
+        );
+        if (free.any((s) =>
+            s.startMinutes == _toMinutes(widget.startTime) &&
+            s.endMinutes == _toMinutes(widget.endTime))) {
+          await book(date);
+          booked++;
+        }
+      } catch (_) {
+        // That week is left out; the message below says how many worked.
+      } finally {
+        sub.close();
+      }
+    }
+    return booked;
+  }
 
   @override
   void dispose() {
@@ -60,14 +103,13 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
       if (student == null || student.name.isEmpty) {
         throw Exception('Your profile is incomplete.');
       }
-      final id = await ref
-          .read(appointmentRepositoryProvider)
-          .bookAppointment(
+      final repo = ref.read(appointmentRepositoryProvider);
+      Future<String> book(String date) => repo.bookAppointment(
             studentId: uid,
             studentName: student.name,
             facultyId: widget.facultyId,
             facultyName: faculty?.name ?? 'Faculty',
-            date: widget.date,
+            date: date,
             startTime: widget.startTime,
             endTime: widget.endTime,
             purpose: _purpose.text.trim(),
@@ -75,6 +117,11 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                 ? null
                 : _note.text.trim(),
           );
+      final id = await book(widget.date);
+      if (_weeks > 1) {
+        final more = await _bookLaterWeeks(book);
+        if (mounted) context.showSnack('Booked ${more + 1} of $_weeks weeks.');
+      }
       if (mounted) context.go(RouteNames.bookingConfirmed(id));
     } catch (e) {
       if (!mounted) return;
@@ -168,6 +215,19 @@ class _BookingFormScreenState extends ConsumerState<BookingFormScreen> {
                       hint: 'Anything the faculty should know',
                       controller: _note,
                       maxLines: 3,
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<int>(
+                      initialValue: _weeks,
+                      decoration:
+                          const InputDecoration(labelText: 'Repeat weekly'),
+                      items: const [
+                        DropdownMenuItem(value: 1, child: Text('Just once')),
+                        DropdownMenuItem(value: 2, child: Text('2 weeks')),
+                        DropdownMenuItem(value: 3, child: Text('3 weeks')),
+                        DropdownMenuItem(value: 4, child: Text('4 weeks')),
+                      ],
+                      onChanged: (v) => setState(() => _weeks = v ?? 1),
                     ),
                     const SizedBox(height: 20),
                     FilledButton(

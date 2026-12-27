@@ -5,6 +5,7 @@ import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/empty_error_views.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../extras/extras.dart';
+import '../../../extras/more.dart';
 import '../../domain/entities/appointment.dart';
 import '../providers/appointment_providers.dart';
 
@@ -88,6 +89,7 @@ class _BookingDetailScreenState
               const SizedBox(height: 12),
               _DetailsCard(appointment: a),
               RatingCard(appointment: a),
+              CalendarButton(appointment: a),
               const SizedBox(height: 12),
               if (a.status == AppointmentStatus.rescheduled)
                 _ProposalCard(
