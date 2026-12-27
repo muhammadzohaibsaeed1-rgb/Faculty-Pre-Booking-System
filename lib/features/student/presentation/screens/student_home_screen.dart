@@ -9,6 +9,7 @@ import '../../../appointments/domain/entities/appointment.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../extras/banner.dart';
 import '../../../extras/extras.dart';
 import '../../../users/presentation/providers/users_providers.dart';
 
@@ -52,16 +53,10 @@ class StudentHomeScreen extends ConsumerWidget {
                   subtitle: Text('Loading profile…')),
               error: (_, _) =>
                   const ListTile(title: Text('Welcome back')),
-              data: (user) => ListTile(
-                leading: CircleAvatar(
-                    child: Text(user?.name.isNotEmpty == true
-                        ? user!.name[0].toUpperCase()
-                        : '?')),
-                title: Text('Hello, ${user?.name ?? 'Student'}',
-                    style:
-                        const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle:
-                    Text('${user?.department ?? ''} · ${user?.year ?? ''} year'),
+              data: (user) => GreetingBanner(
+                name: user?.name ?? 'Student',
+                detail:
+                    '${user?.department ?? ''} · ${user?.year ?? ''} year',
               ),
             ),
             ReminderCard(bookings: bookings),

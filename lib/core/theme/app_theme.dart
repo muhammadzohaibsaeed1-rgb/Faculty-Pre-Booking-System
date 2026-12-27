@@ -9,7 +9,7 @@ abstract class AppTheme {
       primary: AppColors.deepBlue,
       secondary: AppColors.tealAccent,
     );
-    return ThemeData(
+    return _polish(ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: const Color(0xFFF7F9FC),
@@ -58,7 +58,7 @@ abstract class AppTheme {
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12)),
       ),
-    );
+    ));
   }
 
   static ThemeData get dark {
@@ -68,7 +68,7 @@ abstract class AppTheme {
       primary: const Color(0xFF90CAF9),
       secondary: AppColors.tealLight,
     );
-    return ThemeData(
+    return _polish(ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
@@ -93,6 +93,49 @@ abstract class AppTheme {
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12)),
       ),
+    ));
+  }
+
+  /// Shared look for both themes: soft rounded cards, bolder titles,
+  /// pill navigation and smooth page changes.
+  static ThemeData _polish(ThemeData base) {
+    final scheme = base.colorScheme;
+    return base.copyWith(
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: scheme.surfaceContainerLow,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outlineVariant.withAlpha(110)),
+        ),
+      ),
+      appBarTheme: base.appBarTheme.copyWith(
+        scrolledUnderElevation: 0,
+        titleTextStyle: TextStyle(
+            color: scheme.onSurface,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 72,
+        elevation: 0,
+        backgroundColor: scheme.surfaceContainer,
+        indicatorColor: scheme.primaryContainer,
+      ),
+      listTileTheme: const ListTileThemeData(
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4)),
+      chipTheme: ChipThemeData(
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14)),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+      }),
     );
   }
 }
