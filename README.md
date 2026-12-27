@@ -4,6 +4,10 @@ Students book appointments with faculty; faculty approve, reject or reschedule t
 
 
 
+## Download
+
+[Download the Android APK](https://github.com/muhammadzohaibsaeed1-rgb/Faculty-Pre-Booking-System/releases/latest/download/app-release.apk)
+
 ## Tech stack
 
 - Flutter 3.50.4, Material 3 (light + dark, deep blue + teal)
