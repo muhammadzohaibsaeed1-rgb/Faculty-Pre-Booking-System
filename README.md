@@ -38,7 +38,8 @@ lib/
     admin/        # repo (secondary-app users), seed, console, providers
 firestore.rules
 firestore.indexes.json
-test/ (validators, slot_generator, appointment_rules, login widget)
+test/ (validators, slot_generator, appointment_rules, login widget,
+       reminder, more, popups)
 ```
 
 ## Setup & run
@@ -73,8 +74,21 @@ appointments in every status, and welcome notifications.
 
 ```powershell
 flutter analyze --no-fatal-infos   # 0 errors, 0 warnings
-flutter test                       # 22/22 pass
+flutter test                       # 26/26 pass
 ```
+
+## Changes
+
+- **Meeting reminder** on the student home screen for approved meetings in the next 24 hours.
+- **Waiting list** for days with no free slot.
+- **Ratings**: students rate completed meetings; the average shows on the faculty profile.
+- **Weekly repeat booking** for up to 4 weeks.
+- **Add to calendar** (`.ics` file) on approved bookings.
+- **Monthly report** card on the admin dashboard.
+- **Pop-up notifications** for new alerts while the app is open (turn on from the Alerts screen). Notifications with the app closed are not included.
+- **UI**: rounded cards, new titles and navigation bar, smoother page changes, gradient welcome card.
+- `firestore.rules` has new `waitlist` and `ratings` blocks, so deploy the rules again.
+- New packages: `share_plus`, `web`.
 
 ## Troubleshooting
 
