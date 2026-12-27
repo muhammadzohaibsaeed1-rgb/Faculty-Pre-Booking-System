@@ -14,7 +14,7 @@ final freeSlotsProvider = Provider.autoDispose.family<
     (ref, args) {
   final rules = ref.watch(facultyRulesProvider(args.facultyId));
   final blocked = ref.watch(facultyBlockedDatesProvider(args.facultyId));
-  final appts = ref.watch(facultyDayAppointmentsProvider(args));
+  final appts = ref.watch(takenSlotsProvider(args));
   final faculty = ref.watch(userDocProvider(args.facultyId));
 
   final loading =

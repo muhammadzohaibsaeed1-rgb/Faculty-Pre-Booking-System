@@ -1,4 +1,30 @@
-# Faculty Pre-Booking System — COMPLETE
+# Faculty Pre-Booking System
+
+Students book appointments with faculty; faculty approve, reject or reschedule them. Flutter (web and Android) with Firebase Auth and Cloud Firestore.
+
+## Source and license
+
+This is a fork of [sk-sadik/Faculty-Pre-Booking-System](https://github.com/sk-sadik/Faculty-Pre-Booking-System), which wrote the original app. The original repository has no license file, so no permission to reuse it is stated. Ask its author or your instructor before submitting or redistributing it.
+
+## Changes in this fork
+
+- Students got a permission error when picking a date. Free times are now read from `slotLocks` records, which hold no student names or reasons, so bookings stay private.
+- Rules: only the student or faculty member on an appointment (or an admin) can create or delete its slot lock; fixed the `database` path variable used by the admin check.
+- Accepting a proposed time now does all transaction reads before any write.
+- Cached lists now reload after switching accounts (the faculty list showed a permission error until Retry).
+- Points at this fork's own demo Firebase project; added an APK build workflow.
+
+## What was tested
+
+On the web build: student and teacher sign-up, adding weekly hours, booking a slot, the booked time leaving the free list, cancelling, teacher approval, proposing a new time, the student accepting it, and teacher notifications. The 22 automated tests pass and the analyzer reports no errors or warnings (only deprecation notices).
+
+Not tested: the Android APK on a phone or emulator, admin screens and demo seeding, password reset, reject, complete and no-show actions, push notifications.
+
+## Get the APK
+
+Open the **Actions** tab, pick the latest successful **Build APK** run and download the `faculty-pre-booking-apk` artifact (needs a GitHub sign-in). It is signed with a debug key, for demos only.
+
+## Original project notes
 
 Students view faculty availability, book appointments in advance, and track
 status. Faculty manage availability and handle requests. Admins manage users,
@@ -12,7 +38,7 @@ go_router, Firebase (Auth + Firestore + Messaging).
 
 ## Tech stack
 
-- Flutter 3.44 / Dart 3.12, Material 3 (light + dark, deep blue + teal)
+- Flutter 3.50.4, Material 3 (light + dark, deep blue + teal)
 - `flutter_riverpod`, `go_router`, `firebase_core`, `firebase_auth`,
   `cloud_firestore`, `firebase_messaging`, `shared_preferences`, `intl`,
   `table_calendar`, `flutter_local_notifications`, `uuid`, `equatable`
@@ -52,10 +78,7 @@ test/ (validators, slot_generator, appointment_rules, login widget)
 1. Create a Firebase project, enable **Authentication → Email/Password**,
    create a **Cloud Firestore** database.
 2. `dart pub global activate flutterfire_cli`
-3. `flutterfire configure --project=<your-project-id>` (regenerates
-   `lib/firebase_options.dart`; puts `google-services.json` in
-   `android/app/` — `minSdk` is pinned to 23 and the google-services
-   plugin is already wired).
+3. `flutterfire configure --project=<your-project-id>` (regenerates `lib/firebase_options.dart`; Android options come from that file, so no `google-services.json` plugin is used).
 4. Deploy rules + indexes:
    ```powershell
    firebase deploy --only firestore:rules
@@ -91,8 +114,6 @@ flutter test                       # 22/22 pass
   configure` not run, or `google-services.json` /
   `GoogleService-Info.plist` missing. The app shows a setup screen with
   steps (`FirebaseSetupErrorScreen`) instead of crashing.
-- **Android google-services failure**: package name must match
-  `com.faculty.prebooking.faculty_pre_booking`.
 - **"Profile not found" after login**: Auth user exists but `users/{uid}`
   is missing — re-register in-app or ask an admin.
 - **Push not arriving**: inbox notifications always work (Firestore);

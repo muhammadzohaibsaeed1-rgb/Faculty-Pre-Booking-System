@@ -178,6 +178,7 @@ class SeedService {
           'facultyId': faculty.uid,
           'date': dateKey(day),
           'startTime': start,
+          'endTime': end,
           'appointmentId': ref.id,
           'createdAt': FieldValue.serverTimestamp(),
         });

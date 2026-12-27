@@ -36,6 +36,15 @@ final facultyDayAppointmentsProvider = StreamProvider.autoDispose
       .watchFacultyDay(args.facultyId, args.dateKey);
 });
 
+/// Times already taken for one faculty day, without any student details.
+final takenSlotsProvider = StreamProvider.autoDispose
+    .family<List<Appointment>, ({String facultyId, String dateKey})>(
+        (ref, args) {
+  return ref
+      .watch(appointmentRepositoryProvider)
+      .watchTakenSlots(args.facultyId, args.dateKey);
+});
+
 /// Single appointment detail (status tracking screen).
 final appointmentDetailProvider = StreamProvider.autoDispose
     .family<Appointment?, String>((ref, appointmentId) {

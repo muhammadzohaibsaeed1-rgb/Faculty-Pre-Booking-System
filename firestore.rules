@@ -12,7 +12,7 @@ rules_version = '2';
 //             may create them (repos write them for the other party).
 
 service cloud.firestore {
-  match /databases/{db}/documents {
+  match /databases/{database}/documents {
 
     function signedIn() {
       return request.auth != null;
@@ -119,8 +119,18 @@ service cloud.firestore {
     // ---- slotLocks (internal booking mutex docs) ----
     // Created atomically in the booking transaction, removed when the
     // appointment leaves the blocking set. No client-readable meaning.
+    // Only the two people on the appointment (or an admin) may add or
+    // remove its lock.
+    function inAppointment(apptId) {
+      let a = getAfter(/databases/$(database)/documents/appointments/$(apptId)).data;
+      return a.studentId == request.auth.uid || a.facultyId == request.auth.uid;
+    }
     match /slotLocks/{id} {
-      allow read, create, delete: if signedIn();
+      allow read: if signedIn();
+      allow create: if signedIn()
+          && (inAppointment(request.resource.data.appointmentId) || isAdmin());
+      allow delete: if signedIn()
+          && (inAppointment(resource.data.appointmentId) || isAdmin());
       allow update: if false;
     }
 

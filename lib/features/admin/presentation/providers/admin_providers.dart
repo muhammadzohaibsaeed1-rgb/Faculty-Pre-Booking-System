@@ -17,17 +17,20 @@ final seedServiceProvider = Provider<SeedService>((ref) {
 
 /// Live department names (falls back to the static catalog in UI).
 final departmentsProvider = StreamProvider<List<String>>((ref) {
+  ref.watch(authStateProvider.select((a) => a.valueOrNull?.uid));
   return ref.watch(adminRepositoryProvider).watchDepartmentNames();
 });
 
 /// Admin analytics: recent appointments across all faculty.
 final recentAppointmentsProvider =
     StreamProvider<List<Appointment>>((ref) {
+  ref.watch(authStateProvider.select((a) => a.valueOrNull?.uid));
   return ref.watch(appointmentRepositoryProvider).watchRecent(limit: 500);
 });
 
 /// Department entries with doc ids (for admin delete).
 final departmentEntriesProvider =
     FutureProvider<List<({String id, String name})>>((ref) async {
+  ref.watch(authStateProvider.select((a) => a.valueOrNull?.uid));
   return ref.watch(adminRepositoryProvider).departmentEntries();
 });

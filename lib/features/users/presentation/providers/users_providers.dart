@@ -11,6 +11,7 @@ final usersRepositoryProvider = Provider<UsersRepository>((ref) {
 
 /// Live directory of all faculty (client filters by name/department).
 final facultyDirectoryProvider = StreamProvider<List<AppUser>>((ref) {
+  ref.watch(authStateProvider.select((a) => a.valueOrNull?.uid));
   return ref.watch(usersRepositoryProvider).watchFaculty();
 });
 

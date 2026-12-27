@@ -71,6 +71,18 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
         .map(_decode);
   }
 
+  /// Taken times only: slot locks hold no student details.
+  Stream<List<Appointment>> watchTakenSlots(String facultyId, String dateKey) {
+    return _locks
+        .where('facultyId', isEqualTo: facultyId)
+        .where('date', isEqualTo: dateKey)
+        .snapshots()
+        .map((s) => s.docs.map(_taken).toList());
+  }
+
+  Appointment _taken(QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+      AppointmentModel.fromMap(d.id, {...d.data(), 'status': 'approved'});
+
   @override
   Stream<Appointment?> watchAppointment(String appointmentId) {
     return _col.doc(appointmentId).snapshots().map((d) {
@@ -107,13 +119,12 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
     }
 
     // 1. Faculty slot clash (regular query; atomic guard below).
-    final facSnap = await _col
+    final facSnap = await _locks
         .where('facultyId', isEqualTo: facultyId)
         .where('date', isEqualTo: date)
-        .where('status', whereIn: _blockingStatuses)
         .get();
     for (final d in facSnap.docs) {
-      final m = AppointmentModel.fromMap(d.id, d.data());
+      final m = _taken(d);
       if (timesOverlap(start, end, m.startMinutes, m.endMinutes)) {
         throw const BookingConflict(
             'That slot was just taken. Please pick another time.');
@@ -156,6 +167,7 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
         'facultyId': facultyId,
         'date': date,
         'startTime': startTime,
+        'endTime': endTime,
         'appointmentId': newRef.id,
         'createdAt': FieldValue.serverTimestamp(),
       });
@@ -203,6 +215,20 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
       }
       final current = AppointmentModel.fromMap(snap.id, snap.data()!);
       requireTransition(current.status, to);
+      // All transaction reads must happen before the first write.
+      final newDate = extra?['date'] as String?;
+      final newStart = extra?['startTime'] as String?;
+      final oldLock = _locks.doc(
+          _lockId(current.facultyId, current.date, current.startTime));
+      final newLock = newDate != null && newStart != null
+          ? _locks.doc(_lockId(current.facultyId, newDate, newStart))
+          : null;
+      if (newLock != null &&
+          newLock.id != oldLock.id &&
+          (await tx.get(newLock)).exists) {
+        throw const BookingConflict(
+            'The proposed time was just taken. Please propose another.');
+      }
       if (to == AppointmentStatus.rejected &&
           (rejectionReason == null || rejectionReason.trim().isEmpty)) {
         throw const BookingConflict(
@@ -217,26 +243,18 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
 
       // Slot-lock maintenance: a reschedule-accept moves the lock to the
       // new slot (contending atomically); any other terminal move frees it.
-      final newDate = extra?['date'] as String?;
-      final newStart = extra?['startTime'] as String?;
-      final oldLock = _locks.doc(
-          _lockId(current.facultyId, current.date, current.startTime));
-      if (newDate != null && newStart != null) {
-        final newLock =
-            _locks.doc(_lockId(current.facultyId, newDate, newStart));
-        final taken = await tx.get(newLock);
-        if (taken.exists) {
-          throw const BookingConflict(
-              'The proposed time was just taken. Please propose another.');
+      if (newLock != null) {
+        if (newLock.id != oldLock.id) {
+          tx.set(newLock, {
+            'facultyId': current.facultyId,
+            'date': newDate,
+            'startTime': newStart,
+            'endTime': extra?['endTime'],
+            'appointmentId': appointmentId,
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+          tx.delete(oldLock);
         }
-        tx.set(newLock, {
-          'facultyId': current.facultyId,
-          'date': newDate,
-          'startTime': newStart,
-          'appointmentId': appointmentId,
-          'createdAt': FieldValue.serverTimestamp(),
-        });
-        tx.delete(oldLock);
       } else if (to == AppointmentStatus.rejected ||
           to == AppointmentStatus.cancelled ||
           to == AppointmentStatus.completed ||

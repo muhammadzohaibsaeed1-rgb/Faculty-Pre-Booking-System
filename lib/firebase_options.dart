@@ -16,75 +16,28 @@ import 'package:flutter/foundation.dart'
 /// ```
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      return web;
-    }
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return android;
-      case TargetPlatform.iOS:
-        return ios;
-      case TargetPlatform.macOS:
-        return macos;
-      case TargetPlatform.windows:
-        return windows;
-      case TargetPlatform.linux:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
-      default:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions are not supported for this platform.',
-        );
-    }
+    if (kIsWeb) return web;
+    if (defaultTargetPlatform == TargetPlatform.android) return android;
+    throw UnsupportedError(
+      'Only web and Android are configured. Run flutterfire configure.',
+    );
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAwinr8WSPmDtDxbLO3GSnWT6-1WJvgAro',
-    appId: '1:710932583158:web:0b9a82c5af70c9d68892d7',
-    messagingSenderId: '710932583158',
-    projectId: 'pre-book-window',
-    authDomain: 'pre-book-window.firebaseapp.com',
-    storageBucket: 'pre-book-window.firebasestorage.app',
-    measurementId: 'G-VXV83K7TLG',
+    apiKey: 'AIzaSyAOMAKaBwR8iy2WwoBgbBqBDBYqPkRIJu8',
+    appId: '1:704874314660:web:a9cb4c4816d0c3f3e05f31',
+    messagingSenderId: '704874314660',
+    projectId: 'faculty-prebooking-demo',
+    authDomain: 'faculty-prebooking-demo.firebaseapp.com',
+    storageBucket: 'faculty-prebooking-demo.firebasestorage.app',
+    measurementId: 'G-JGW8QH2VPG',
   );
-
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBLTJnspeCcAWI-PtnYChHq-Zr_OjK1Hz8',
-    appId: '1:710932583158:android:bd9b49a9dc741d318892d7',
-    messagingSenderId: '710932583158',
-    projectId: 'pre-book-window',
-    storageBucket: 'pre-book-window.firebasestorage.app',
-  );
-
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAgJ4PXNTW7SULURyGilV-7MY8P09UYFNw',
-    appId: '1:710932583158:ios:23d8efc8161413b98892d7',
-    messagingSenderId: '710932583158',
-    projectId: 'pre-book-window',
-    storageBucket: 'pre-book-window.firebasestorage.app',
-    iosClientId: '710932583158-f9son6n4e9atgb54lfe2j412ds6hmc85.apps.googleusercontent.com',
-    iosBundleId: 'com.faculty.prebooking.facultyPreBooking',
-  );
-
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAgJ4PXNTW7SULURyGilV-7MY8P09UYFNw',
-    appId: '1:710932583158:ios:23d8efc8161413b98892d7',
-    messagingSenderId: '710932583158',
-    projectId: 'pre-book-window',
-    storageBucket: 'pre-book-window.firebasestorage.app',
-    iosClientId: '710932583158-f9son6n4e9atgb54lfe2j412ds6hmc85.apps.googleusercontent.com',
-    iosBundleId: 'com.faculty.prebooking.facultyPreBooking',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAwinr8WSPmDtDxbLO3GSnWT6-1WJvgAro',
-    appId: '1:710932583158:web:553c7e68284364198892d7',
-    messagingSenderId: '710932583158',
-    projectId: 'pre-book-window',
-    authDomain: 'pre-book-window.firebaseapp.com',
-    storageBucket: 'pre-book-window.firebasestorage.app',
-    measurementId: 'G-QHQE6ML7GL',
+  // Same project and client key as web, with the Android app id.
+  static FirebaseOptions get android => FirebaseOptions(
+    apiKey: web.apiKey,
+    appId: '1:704874314660:android:5601a18da3eb96f7e05f31',
+    messagingSenderId: web.messagingSenderId,
+    projectId: web.projectId,
+    storageBucket: web.storageBucket,
   );
 }

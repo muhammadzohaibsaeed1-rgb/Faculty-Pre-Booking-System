@@ -19,6 +19,7 @@ abstract class AppointmentRepository {
   Stream<List<Appointment>> watchStudentAppointments(String studentId);
   Stream<List<Appointment>> watchFacultyAppointments(String facultyId);
   Stream<List<Appointment>> watchFacultyDay(String facultyId, String dateKey);
+  Stream<List<Appointment>> watchTakenSlots(String facultyId, String dateKey);
 
   /// Admin analytics: most recently created appointments (bounded).
   Stream<List<Appointment>> watchRecent({int limit = 500});
