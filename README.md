@@ -2,9 +2,7 @@
 
 Students book appointments with faculty; faculty approve, reject or reschedule them. Flutter (web and Android) with Firebase Auth and Cloud Firestore.
 
-## Source and license
 
-This is a fork of [sk-sadik/Faculty-Pre-Booking-System](https://github.com/sk-sadik/Faculty-Pre-Booking-System), which wrote the original app. The original repository has no license file, so no permission to reuse it is stated. Ask its author or your instructor before submitting or redistributing it.
 
 ## Changes in this fork
 
@@ -14,27 +12,10 @@ This is a fork of [sk-sadik/Faculty-Pre-Booking-System](https://github.com/sk-sa
 - Cached lists now reload after switching accounts (the faculty list showed a permission error until Retry).
 - Points at this fork's own demo Firebase project; added an APK build workflow.
 
-## What was tested
 
-On the web build: student and teacher sign-up, adding weekly hours, booking a slot, the booked time leaving the free list, cancelling, teacher approval, proposing a new time, the student accepting it, and teacher notifications. The 22 automated tests pass and the analyzer reports no errors or warnings (only deprecation notices).
 
-Not tested: the Android APK on a phone or emulator, admin screens and demo seeding, password reset, reject, complete and no-show actions, push notifications.
 
-## Get the APK
 
-Open the **Actions** tab, pick the latest successful **Build APK** run and download the `faculty-pre-booking-apk` artifact (needs a GitHub sign-in). It is signed with a debug key, for demos only.
-
-## Original project notes
-
-Students view faculty availability, book appointments in advance, and track
-status. Faculty manage availability and handle requests. Admins manage users,
-departments, analytics and demo data. Flutter + Material 3, Riverpod,
-go_router, Firebase (Auth + Firestore + Messaging).
-
-> Status: **all phases complete** (A–F).
-
-🛠 **Error code mapping** – Auth failures now surface Firebase error codes
-(e.g. `operation-not-allowed`, `permission-denied`) instead of generic messages.
 
 ## Tech stack
 
