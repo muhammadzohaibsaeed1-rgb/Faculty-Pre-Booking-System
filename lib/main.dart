@@ -6,6 +6,7 @@ import 'core/notifications/push_bootstrap.dart';
 import 'core/providers/app_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/extras/popups.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -61,13 +62,15 @@ class FacultyPreBookingApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
 
     return PushBootstrap(
-      child: MaterialApp.router(
-        title: 'Faculty Pre-Booking',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: themeMode,
-        routerConfig: router,
+      child: PopupListener(
+        child: MaterialApp.router(
+          title: 'Faculty Pre-Booking',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: themeMode,
+          routerConfig: router,
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/widgets/empty_error_views.dart';
 import '../../../../core/widgets/loading_view.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../extras/popups.dart';
 import '../../presentation/providers/notifications_providers.dart';
 
 /// Shared inbox (students, faculty, admin). Marks items read on tap;
@@ -46,6 +47,7 @@ class NotificationsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Notifications'),
         actions: [
+          const EnablePopupsButton(),
           TextButton(
             onPressed: () async {
               try {
