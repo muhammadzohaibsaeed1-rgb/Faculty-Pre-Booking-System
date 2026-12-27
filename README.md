@@ -10,7 +10,7 @@ Students book appointments with faculty; faculty approve, reject or reschedule t
 - Rules: only the student or faculty member on an appointment (or an admin) can create or delete its slot lock; fixed the `database` path variable used by the admin check.
 - Accepting a proposed time now does all transaction reads before any write.
 - Cached lists now reload after switching accounts (the faculty list showed a permission error until Retry).
-- Points at this fork's own demo Firebase project; added an APK build workflow.
+- Points at this fork's own demo Firebase project; added an APK build workflow (it does not build successfully yet).
 
 
 
