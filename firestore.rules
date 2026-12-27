@@ -125,6 +125,24 @@ service cloud.firestore {
       let a = getAfter(/databases/$(database)/documents/appointments/$(apptId)).data;
       return a.studentId == request.auth.uid || a.facultyId == request.auth.uid;
     }
+    // Waiting list: each student sees and changes only their own entries.
+    match /waitlist/{entryId} {
+      allow read, delete: if signedIn() && resource.data.studentId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.studentId == request.auth.uid;
+    }
+
+    // Ratings: one per completed meeting, written by its student.
+    match /ratings/{apptId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+          && request.resource.data.studentId == request.auth.uid
+          && request.resource.data.stars is int
+          && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+          && get(/databases/$(database)/documents/appointments/$(apptId)).data.studentId == request.auth.uid
+          && get(/databases/$(database)/documents/appointments/$(apptId)).data.facultyId == request.resource.data.facultyId
+          && get(/databases/$(database)/documents/appointments/$(apptId)).data.status == 'completed';
+    }
+
     match /slotLocks/{id} {
       allow read: if signedIn();
       allow create: if signedIn()

@@ -9,6 +9,7 @@ import '../../../appointments/domain/entities/appointment.dart';
 import '../../../appointments/presentation/providers/appointment_providers.dart';
 import '../../../appointments/presentation/widgets/appointment_tile.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../extras/extras.dart';
 import '../../../users/presentation/providers/users_providers.dart';
 
 /// Student landing: greeting, next approved visit, quick stats and
@@ -63,7 +64,9 @@ class StudentHomeScreen extends ConsumerWidget {
                     Text('${user?.department ?? ''} · ${user?.year ?? ''} year'),
               ),
             ),
+            ReminderCard(bookings: bookings),
             _NextVisit(bookings: bookings),
+            const WaitlistCard(),
             _Stats(bookings: bookings),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

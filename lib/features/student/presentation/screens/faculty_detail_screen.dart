@@ -10,6 +10,7 @@ import '../../../appointments/domain/slot_generator.dart';
 import '../../../appointments/presentation/providers/slot_providers.dart';
 import '../../../availability/domain/entities/availability.dart';
 import '../../../availability/presentation/providers/availability_providers.dart';
+import '../../../extras/extras.dart';
 import '../../../users/presentation/providers/users_providers.dart';
 
 const List<String> _weekdayNames = [
@@ -160,6 +161,7 @@ class _ProfileHeader extends ConsumerWidget {
                       '${user?.designation ?? 'Faculty'} · ${user?.department ?? ''}'),
                   Text('Cabin ${user?.cabinNumber ?? '—'}',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
+                  FacultyRating(facultyId: facultyId),
                   if (avail == true)
                     const Padding(
                       padding: EdgeInsets.only(top: 4),
@@ -333,11 +335,14 @@ class _SlotGrid extends ConsumerWidget {
                   (facultyId: facultyId, dateKey: dateKeyValue)))),
           data: (items) {
             if (items.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                    'No free slots this day (blocked, full or past hours). Try another date.'),
-              );
+              return Column(children: [
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                      'No free slots this day (blocked, full or past hours). Try another date.'),
+                ),
+                WaitlistButton(facultyId: facultyId, date: dateKeyValue),
+              ]);
             }
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),

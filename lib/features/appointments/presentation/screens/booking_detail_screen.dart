@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/empty_error_views.dart';
 import '../../../../core/widgets/status_chip.dart';
+import '../../../extras/extras.dart';
 import '../../domain/entities/appointment.dart';
 import '../providers/appointment_providers.dart';
 
@@ -86,6 +87,7 @@ class _BookingDetailScreenState
               _TrackingSteps(status: a.status),
               const SizedBox(height: 12),
               _DetailsCard(appointment: a),
+              RatingCard(appointment: a),
               const SizedBox(height: 12),
               if (a.status == AppointmentStatus.rescheduled)
                 _ProposalCard(
